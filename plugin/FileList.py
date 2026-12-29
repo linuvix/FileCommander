@@ -110,21 +110,34 @@ def FileEntryComponent(name, absolute=None, isDir=False, isLink=False):
 	return res
 
 
+def _naturalSortKey(value):
+	return tuple((1, int(part)) if part.isdigit() else (0, part.lower()) for part in re.split(r'(\d+)', value))
+
+
 def getSortedList(list, sortBy, dir=''):
 	sort, reverse = [int(x) for x in sortBy.split('.')]
 	tmplist = []
 	for x in list:
 		dx = dir + x
-		date = size = 0
-		if os.access(dx, os.R_OK):
-			stat = os.lstat(dx)
-			date, size = stat.st_ctime, stat.st_size
-		tmplist.append((x, date, size))
-	tmplist = sorted(tmplist, key=lambda x: x[sort], reverse=reverse)
-	list = []
-	for x in tmplist:
-		list.append(x[0])
-	return list
+		try:
+			st = os.lstat(dx)
+		except OSError:
+			st = None
+		name = x.rstrip('/').split('/')[-1]
+		if sort == 0:
+			key = _naturalSortKey(name)
+		elif sort == 1:
+			key = st.st_mtime if st else 0
+		elif sort == 2:
+			key = st.st_size if st else 0
+		elif sort == 3:
+			key = os.path.splitext(name.lower())[1]
+		elif sort == 4:
+			key = st.st_atime if st else 0
+		else:
+			key = st.st_ctime if st else 0
+		tmplist.append((x, key))
+	return [item[0] for item in sorted(tmplist, key=lambda item: item[1], reverse=bool(reverse))]
 
 
 class FileList(FileListBase):
