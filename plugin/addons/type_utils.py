@@ -426,6 +426,7 @@ class ImageViewer(Screen, HelpableScreen):
 			"right": (self.keyRight, _("Show next picture")),
 			"blue": (self.keyBlue, _("Start/stop slide show")),
 			"yellow": (self.keyYellow, _("Show image information")),
+			"showEventInfo": (self.keyYellow, _("Show image information")),
 		}, -1)
 
 		self["icon"] = Pixmap()
