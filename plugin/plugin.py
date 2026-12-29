@@ -3,7 +3,6 @@
 #
 # ported from OpenATV to OpenPLi by mrvica April 2019
 # fixed, added features, rebuilded in May 2020,2026 ims
-# based on Filebrowser plugin
 
 from . import _
 
@@ -12,7 +11,7 @@ from Components.config import config, ConfigSubsection, ConfigYesNo, ConfigText
 
 ##################################
 pname = _("File Commander")
-pdesc = _("manage local Files")
+pdesc = _("Manage local files")
 
 config.plugins.filecommander = ConfigSubsection()
 config.plugins.filecommander.add_mainmenu_entry = ConfigYesNo(default=False)
