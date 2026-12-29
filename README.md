@@ -1,1 +1,1 @@
-# e2openplugin-FileCommander
+# FileCommander
