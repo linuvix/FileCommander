@@ -787,7 +787,7 @@ class key_actions(stat_info):
 				self._pdfViewerMessage.close()
 			except Exception:
 				pass
-			self.session.open(MessageBox, _("Could not start PDF Viewer installation: %s") % str(error), type=MessageBox.TYPE_ERROR, close_on_any_key=True, simple=True)
+			Notifications.AddNotification(MessageBox, _("Could not start PDF Viewer installation: %s") % str(error), type=MessageBox.TYPE_ERROR, timeout=10)
 
 	def installPDFViewerFinished(self, data, retval, extra_args=None):
 		try:
@@ -795,26 +795,19 @@ class key_actions(stat_info):
 		except Exception:
 			pass
 		if retval != 0:
-			self.session.open(
+			Notifications.AddNotification(
 				MessageBox,
 				_("PDF Viewer installation failed. Check your network connection and software feed configuration."),
 				type=MessageBox.TYPE_ERROR,
-				close_on_any_key=True,
-				simple=True
+				timeout=10
 			)
 			return
-		try:
-			found_viewer = openFile(self.session, "application/pdf", self._pendingPDFFile)
-		except TypeError:
-			found_viewer = False
-		if not found_viewer:
-			self.session.open(
-				MessageBox,
-				_("PDF Viewer was installed successfully. If the PDF does not open yet, restart Enigma2 and try again."),
-				type=MessageBox.TYPE_INFO,
-				close_on_any_key=True,
-				simple=True
-			)
+		Notifications.AddNotification(
+			MessageBox,
+			_("PDF Viewer was installed successfully. Please select the PDF again to open it."),
+			type=MessageBox.TYPE_INFO,
+			timeout=8
+		)
 
 	def mviFileCB(self, ret=None):
 		if ret and ret != 'no':
