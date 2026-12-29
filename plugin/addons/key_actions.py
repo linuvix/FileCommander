@@ -754,7 +754,67 @@ class key_actions(stat_info):
 			except TypeError as e:
 				found_viewer = False
 			if not found_viewer:
-				self.session.open(MessageBox, _("No viewer installed for this file type: %s") % filename, type=MessageBox.TYPE_ERROR, timeout=5, close_on_any_key=True, simple=True)
+				if filetype == ".pdf":
+					self._pendingPDFFile = longname
+					self.session.openWithCallback(
+						self.installPDFViewer,
+						MessageBox,
+						_("No PDF Viewer is installed. Would you like to install it from your software feed?"),
+						type=MessageBox.TYPE_YESNO,
+						default=True,
+						simple=True
+					)
+				else:
+					self.session.open(MessageBox, _("No viewer installed for this file type: %s") % filename, type=MessageBox.TYPE_ERROR, timeout=5, close_on_any_key=True, simple=True)
+
+	def installPDFViewer(self, answer):
+		if not answer:
+			return
+		self._pdfViewerConsole = console()
+		self._pdfViewerMessage = self.session.open(
+			MessageBox,
+			_("Updating package lists and installing PDF Viewer. Please wait..."),
+			type=MessageBox.TYPE_INFO,
+			simple=True
+		)
+		try:
+			self._pdfViewerConsole.ePopen(
+				"opkg update && opkg install enigma2-plugin-extensions-pdfviewer",
+				self.installPDFViewerFinished
+			)
+		except Exception as error:
+			try:
+				self._pdfViewerMessage.close()
+			except Exception:
+				pass
+			self.session.open(MessageBox, _("Could not start PDF Viewer installation: %s") % str(error), type=MessageBox.TYPE_ERROR, close_on_any_key=True, simple=True)
+
+	def installPDFViewerFinished(self, data, retval, extra_args=None):
+		try:
+			self._pdfViewerMessage.close()
+		except Exception:
+			pass
+		if retval != 0:
+			self.session.open(
+				MessageBox,
+				_("PDF Viewer installation failed. Check your network connection and software feed configuration."),
+				type=MessageBox.TYPE_ERROR,
+				close_on_any_key=True,
+				simple=True
+			)
+			return
+		try:
+			found_viewer = openFile(self.session, "application/pdf", self._pendingPDFFile)
+		except TypeError:
+			found_viewer = False
+		if not found_viewer:
+			self.session.open(
+				MessageBox,
+				_("PDF Viewer was installed successfully. If the PDF does not open yet, restart Enigma2 and try again."),
+				type=MessageBox.TYPE_INFO,
+				close_on_any_key=True,
+				simple=True
+			)
 
 	def mviFileCB(self, ret=None):
 		if ret and ret != 'no':
