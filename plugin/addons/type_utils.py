@@ -425,8 +425,7 @@ class ImageViewer(Screen, HelpableScreen):
 			"left": (self.keyLeft, _("Show previous picture")),
 			"right": (self.keyRight, _("Show next picture")),
 			"blue": (self.keyBlue, _("Start/stop slide show")),
-			"yellow": (self.keyYellow, _("Show image information")),
-			"showEventInfo": (self.keyYellow, _("Show image information")),
+			"showEventInfo": (self.keyInfo, _("Show image information")),
 		}, -1)
 
 		self["icon"] = Pixmap()
@@ -490,7 +489,7 @@ class ImageViewer(Screen, HelpableScreen):
 		else:
 			self.showPicture()
 
-	def keyYellow(self):
+	def keyInfo(self):
 		if self.fileListLen < 0:
 			return
 		try:
