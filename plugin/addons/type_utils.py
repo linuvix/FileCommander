@@ -420,7 +420,7 @@ class ImageViewer(Screen, HelpableScreen):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
 
-		self["actions"] = HelpableActionMap(self, ["OkCancelActions", "ColorActions", "DirectionActions"], {
+		self["actions"] = HelpableActionMap(self, ["OkCancelActions", "ColorActions", "DirectionActions", "InfobarEPGActions"], {
 			"cancel": (self.keyCancel, _("Exit picture viewer")),
 			"left": (self.keyLeft, _("Show previous picture")),
 			"right": (self.keyRight, _("Show next picture")),
