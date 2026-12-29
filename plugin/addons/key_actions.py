@@ -28,7 +28,7 @@ from Plugins.Extensions.FileCommander.Directories import shellquote
 
 # Various
 from mimetypes import guess_type
-from enigma import eServiceReference, eActionMap
+from enigma import eServiceReference, eActionMap, quitMainloop
 from sys import maxsize
 
 # System mods
@@ -802,12 +802,19 @@ class key_actions(stat_info):
 				timeout=10
 			)
 			return
-		Notifications.AddNotification(
+		Notifications.AddNotificationWithCallback(
+			self.restartEnigma2,
 			MessageBox,
-			_("PDF Viewer was installed successfully. Please select the PDF again to open it."),
-			type=MessageBox.TYPE_INFO,
-			timeout=8
+			_("PDF Viewer was installed successfully. Restart Enigma2 now to activate it?"),
+			type=MessageBox.TYPE_YESNO,
+			default=True,
+			timeout=0,
+			simple=True
 		)
+
+	def restartEnigma2(self, answer):
+		if answer:
+			quitMainloop(3)
 
 	def mviFileCB(self, ret=None):
 		if ret and ret != 'no':
