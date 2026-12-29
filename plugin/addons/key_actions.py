@@ -8,6 +8,8 @@ from Components.Scanner import openFile
 from Components.MovieList import AUDIO_EXTENSIONS, IMAGE_EXTENSIONS, MOVIE_EXTENSIONS, DVD_EXTENSIONS
 from Components.Task import Task, Job, job_manager, Condition
 from Components.Console import Console as console
+from Components.PluginComponent import plugins
+from Tools.Directories import resolveFilename, SCOPE_PLUGINS
 
 # Screens
 # commented out
@@ -28,7 +30,7 @@ from Plugins.Extensions.FileCommander.Directories import shellquote
 
 # Various
 from mimetypes import guess_type
-from enigma import eServiceReference, eActionMap, quitMainloop
+from enigma import eServiceReference, eActionMap
 from sys import maxsize
 
 # System mods
@@ -802,19 +804,24 @@ class key_actions(stat_info):
 				timeout=10
 			)
 			return
-		Notifications.AddNotificationWithCallback(
-			self.restartEnigma2,
-			MessageBox,
-			_("PDF Viewer was installed successfully. Restart Enigma2 now to activate it?"),
-			type=MessageBox.TYPE_YESNO,
-			default=True,
-			timeout=0,
-			simple=True
-		)
+		try:
+			# Refresh plugin descriptors without restarting the Enigma2 GUI.
+			plugins.readPluginList(resolveFilename(SCOPE_PLUGINS))
+		except Exception as error:
+			Notifications.AddNotification(
+				MessageBox,
+				_("PDF Viewer was installed, but the plugin list could not be refreshed: %s") % str(error),
+				type=MessageBox.TYPE_ERROR,
+				timeout=10
+			)
+			return
 
-	def restartEnigma2(self, answer):
-		if answer:
-			quitMainloop(3)
+		Notifications.AddNotification(
+			MessageBox,
+			_("PDF Viewer was installed and the plugin list was refreshed. Select the PDF again to open it."),
+			type=MessageBox.TYPE_INFO,
+			timeout=8
+		)
 
 	def mviFileCB(self, ret=None):
 		if ret and ret != 'no':
