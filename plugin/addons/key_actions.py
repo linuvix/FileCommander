@@ -820,7 +820,7 @@ class key_actions(stat_info):
 			MessageBox,
 			_("PDF Viewer was installed and the plugin list was refreshed. Select the PDF again to open it."),
 			type=MessageBox.TYPE_INFO,
-			timeout=8
+			timeout=5
 		)
 
 	def mviFileCB(self, ret=None):
