@@ -448,6 +448,11 @@ class ImageViewer(Screen, HelpableScreen):
 
 		self.pictureLoad = ePicLoad()
 		self.pictureLoad.PictureData.get().append(self.finishDecode)
+		self.animationTimer = eTimer()
+		self.animationTimer.callback.append(self.nextAnimatedFrame)
+		self.animating = False
+		self.animationOpen = False
+		self.pendingAnimated = False
 
 		self.slideShowTimer = eTimer()
 		self.slideShowTimer.callback.append(self.cbSlideShow)
@@ -467,17 +472,22 @@ class ImageViewer(Screen, HelpableScreen):
 			self.setPictureLoadPara()
 
 	def keyLeft(self):
+		self.stopAnimation()
 		self.currentImage = []
 		self.currentIndex = self.lsatIndex
 		self.currentIndex -= 1
 		if self.currentIndex < 0:
 			self.currentIndex = self.fileListLen
-		self.startDecode()
 		self.displayNow = True
+		self.startDecode()
 
 	def keyRight(self):
 		self.displayNow = True
-		self.showPicture()
+		if self.animating:
+			self.stopAnimation()
+			self.startDecode()
+		else:
+			self.showPicture()
 
 	def keyYellow(self):
 		if self.fileListLen < 0:
@@ -500,6 +510,8 @@ class ImageViewer(Screen, HelpableScreen):
 			self.keyRight()
 
 	def keyCancel(self):
+		self.stopAnimation()
+		self.slideShowTimer.stop()
 		del self.pictureLoad
 		self.close(self.startIndex)
 
@@ -523,23 +535,34 @@ class ImageViewer(Screen, HelpableScreen):
 		self.currentIndex = 0
 		for x in fileList:
 			name, isDir = x[0][:2]
-			if name and not isDir and os.path.splitext(name)[1].lower() in IMAGE_EXTENSIONS:
+			if name and not isDir and (os.path.splitext(name)[1].lower() in IMAGE_EXTENSIONS or os.path.splitext(name)[1].lower() == ".webp"):
 				if self.filename == name:
 					self.currentIndex = len(self.fileList)
 				self.fileList.append(path + name)
 		self.fileListLen = len(self.fileList) - 1
 
 	def showPicture(self):
-		if self.displayNow and len(self.currentImage):
+		if not self.displayNow:
+			return
+		if self.pendingAnimated:
+			self.displayNow = False
+			self.lsatIndex = self.currentIndex
+			text = "(%d/%d) %s" % (self.currentIndex + 1, self.fileListLen + 1, os.path.basename(self.fileList[self.currentIndex]))
+			self["message"].setText(text if self.infoline else "")
+			self.setTitle(text)
+			self.currentImage = []
+			self.currentIndex += 1
+			if self.currentIndex > self.fileListLen:
+				self.currentIndex = 0
+			self.startPendingAnimation()
+		elif len(self.currentImage):
 			self.displayNow = False
 			self["message"].setText(self.currentImage[0])
 			self.setTitle(self.currentImage[0])
 			self.lsatIndex = self.currentImage[1]
 			self["image"].instance.setPixmap(self.currentImage[2].__deref__())
 			self.currentImage = []
-
 			self.currentIndex += 1
-
 			if self.currentIndex > self.fileListLen:
 				self.currentIndex = 0
 			self.startDecode()
@@ -560,10 +583,54 @@ class ImageViewer(Screen, HelpableScreen):
 			self.currentImage.append(ptr)
 			self.showPicture()
 
+	def stopAnimation(self):
+		self.animationTimer.stop()
+		self.animating = False
+		self.pendingAnimated = False
+		if self.animationOpen:
+			self.pictureLoad.closeAnimation()
+			self.animationOpen = False
+
+	def startPendingAnimation(self):
+		self.pendingAnimated = False
+		self.animating = True
+		self["status"].hide()
+		self["icon"].hide()
+		self.nextAnimatedFrame()
+
+	def nextAnimatedFrame(self):
+		if not self.animating:
+			return
+		ptr = self.pictureLoad.getNextAnimationFrame()
+		if ptr is None:
+			self.stopAnimation()
+			self.startDecode()
+			return
+		self["image"].instance.setPixmap(ptr.__deref__())
+		self["status"].hide()
+		self.animationTimer.start(max(20, self.pictureLoad.getAnimationFrameDuration()), True)
+
 	def startDecode(self):
+		self.stopAnimation()
 		if len(self.fileList) == 0:
 			self.currentIndex = 0
-		self.pictureLoad.startDecode(self.fileList[self.currentIndex])
+			return
+		filename = self.fileList[self.currentIndex]
+		if filename.lower().endswith(".webp"):
+			try:
+				frames = self.pictureLoad.openAnimation(filename)
+			except (AttributeError, RuntimeError):
+				frames = 0
+			if frames > 1:
+				self.animationOpen = True
+				self.pendingAnimated = True
+				self["status"].hide()
+				if self.displayNow:
+					self.showPicture()
+				return
+			if frames:
+				self.pictureLoad.closeAnimation()
+		self.pictureLoad.startDecode(filename)
 		self["status"].show()
 
 	def cbSlideShow(self):
@@ -571,5 +638,4 @@ class ImageViewer(Screen, HelpableScreen):
 		if not self.loop and self.lsatIndex == self.fileListLen:
 			self.keyBlue()  # last picture, stop the slide show
 			return
-		self.displayNow = True
-		self.showPicture()
+		self.keyRight()
