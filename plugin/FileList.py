@@ -18,20 +18,47 @@ import skin
 from . import _
 
 LOCAL_EXTENSIONS = {
-	"py": "py",
-	"pyo": "py",
-	"sh": "sh",
-	"html": "html",
-	"xml": "xml",
-	"cfg": "cfg",
-	"lst": "lst",
-	"ipk": "ipk",
-	"zip": "zip",
-	"tar": "tar",
-	"tgz": "tar",
-	"gz": "gz",
-	"rar": "rar",
-	"mvi": "picture",
+    "7z": "7z",
+    "py": "py",
+    "pyo": "py",
+    "pyc": "pyc",
+    "sh": "sh",
+    "html": "html",
+    "xml": "xml",
+    "cfg": "cfg",
+    "lst": "lst",
+    "ipk": "ipk",
+    "zip": "zip",
+    "tar": "tar",
+    "tgz": "tar",
+    "gz": "gz",
+    "rar": "rar",
+    "mvi": "picture",
+    "webp": "picture",
+    "doc": "doc",
+    "iso": "iso",
+    "log": "log",
+    "pdf": "pdf",
+    "mkv": "movie",
+    "mp4": "movie",
+    "avi": "movie",
+    "mpg": "movie",
+    "mpeg": "movie",
+    "m4v": "movie",
+    "ts": "movie",
+    "mp3": "music",
+    "wav": "music",
+    "flac": "music",
+    "ogg": "music",
+    "wma": "music",
+    "jpg": "picture",
+    "jpeg": "picture",
+    "png": "picture",
+    "bmp": "picture",
+    "gif": "picture",
+    "m3u": "playlist",
+    "pls": "playlist",
+    "txt": "txt",
 }
 
 LOCAL_EXTENSIONS.update(((ext[1:], "txt") for ext in TEXT_EXTENSIONS if ext[1:] not in LOCAL_EXTENSIONS))
@@ -39,7 +66,7 @@ LOCAL_EXTENSIONS.update(((ext[1:], "txt") for ext in TEXT_EXTENSIONS if ext[1:] 
 EXTENSIONS = BASE_EXTENSIONS.copy()
 EXTENSIONS.update(LOCAL_EXTENSIONS)
 
-imagePath = resolveFilename(SCOPE_PLUGINS, base="Extensions/FileCommander/images/")
+imagePath = "/usr/share/enigma2/extensions/"
 
 
 def getPNGByExt(name):
