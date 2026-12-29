@@ -103,20 +103,31 @@ config.plugins.filecommander.script_messagelen = ConfigSelectionNumber(default=3
 config.plugins.filecommander.script_priority_nice = ConfigSelectionNumber(default=0, stepwidth=1, min=0, max=19, wraparound=True)
 config.plugins.filecommander.script_priority_ionice = ConfigSelectionNumber(default=0, stepwidth=3, min=0, max=3, wraparound=True)
 config.plugins.filecommander.unknown_extension_as_text = ConfigYesNo(default=False)
-config.plugins.filecommander.sortDirs = ConfigSelection(default="0.0", choices=[
-				("0.0", _("Name")),
-				("0.1", _("Name reverse")),
-				("1.0", _("Date")),
-				("1.1", _("Date reverse"))])
-choicelist = [
-				("0.0", _("Name")),
-				("0.1", _("Name reverse")),
-				("1.0", _("Date")),
-				("1.1", _("Date reverse")),
-				("2.0", _("Size")),
-				("2.1", _("Size reverse"))]
-config.plugins.filecommander.sortFiles_left = ConfigSelection(default="1.1", choices=choicelist)
-config.plugins.filecommander.sortFiles_right = ConfigSelection(default="1.1", choices=choicelist)
+dirSortChoices = [
+				("0.0", _("Name (A-Z)")),
+				("0.1", _("Name (Z-A)")),
+				("1.0", _("Modified (newest first)")),
+				("1.1", _("Modified (oldest first)")),
+				("2.0", _("Accessed (newest first)")),
+				("2.1", _("Accessed (oldest first)")),
+				("3.0", _("Metadata changed (newest first)")),
+				("3.1", _("Metadata changed (oldest first)"))]
+fileSortChoices = [
+				("0.0", _("Name (A-Z)")),
+				("0.1", _("Name (Z-A)")),
+				("1.0", _("Modified (newest first)")),
+				("1.1", _("Modified (oldest first)")),
+				("2.0", _("Size (largest first)")),
+				("2.1", _("Size (smallest first)")),
+				("3.0", _("Type (A-Z)")),
+				("3.1", _("Type (Z-A)")),
+				("4.0", _("Accessed (newest first)")),
+				("4.1", _("Accessed (oldest first)")),
+				("5.0", _("Metadata changed (newest first)")),
+				("5.1", _("Metadata changed (oldest first)"))]
+config.plugins.filecommander.sortDirs = ConfigSelection(default="0.0", choices=dirSortChoices)
+config.plugins.filecommander.sortFiles_left = ConfigSelection(default="0.0", choices=fileSortChoices)
+config.plugins.filecommander.sortFiles_right = ConfigSelection(default="0.0", choices=fileSortChoices)
 config.plugins.filecommander.firstDirs = ConfigYesNo(default=True)
 config.plugins.filecommander.path_left_selected = ConfigYesNo(default=True)
 config.plugins.filecommander.lastcursorposition = ConfigInteger(default=0)
@@ -261,9 +272,9 @@ class Setup(ConfigListScreen, Screen):
 def formatSortingTyp(sortDirs, sortFiles):
 	sortDirs, reverseDirs = [int(x) for x in sortDirs.split('.')]
 	sortFiles, reverseFiles = [int(x) for x in sortFiles.split('.')]
-	sD = (_('n'), _('d'), _('s'))[sortDirs] #name, date, size
-	sF = (_('n'), _('d'), _('s'))[sortFiles]
-	rD = ('+', '-')[reverseDirs] #normal, reverse
+	sD = (_('n'), _('m'), _('a'), _('c'))[sortDirs]
+	sF = (_('n'), _('m'), _('s'), _('t'), _('a'), _('c'))[sortFiles]
+	rD = ('+', '-')[reverseDirs]
 	rF = ('+', '-')[reverseFiles]
 	return _('[D]%s%s[F]%s%s') % (sD, rD, sF, rF)
 
@@ -471,10 +482,10 @@ class FileCommanderScreen(Screen, HelpableScreen, key_actions):
 			"down": (self.goDown, _("Move down list")),
 			"left": (self.goLeftB, _("Page up list")),
 			"right": (self.goRightB, _("Page down list")),
-			"seekBack": (self.goRedLong, _("Sorting left files by name, date or size")),
+			"seekBack": (self.goRedLong, _("Cycle left file sorting: name, modified, size, type or access date")),
 			"pause": file_right_sort,
 			"stop": file_left_sort,
-			"seekFwd": (self.goBlueLong, _("Sorting right files by name, date or size")),
+			"seekFwd": (self.goBlueLong, _("Cycle right file sorting: name, modified, size, type or access date")),
 		}, -1)
 
 		global glob_running
@@ -841,12 +852,12 @@ class FileCommanderScreen(Screen, HelpableScreen, key_actions):
 		if setDirs:
 			sort, reverse = [int(x) for x in sortDirs.split('.')]
 			sort += 1
-			if sort > 1:
+			if sort > 3:
 				sort = 0
 		else:
 			sort, reverse = [int(x) for x in sortFiles.split('.')]
 			sort += 1
-			if sort > 2:
+			if sort > 5:
 				sort = 0
 		return '%d.%d' % (sort, reverse)
 
