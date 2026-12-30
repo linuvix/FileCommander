@@ -132,7 +132,7 @@ class vEditor(Screen, HelpableScreen):
 		self.file_name = file
 		try:
 			file_stat = os.stat(file)
-			self.file_stat = (file_stat.st_mtime, file_stat.st_size)
+			self.file_stat = (getattr(file_stat, "st_mtime_ns", file_stat.st_mtime), getattr(file_stat, "st_ctime_ns", file_stat.st_ctime), file_stat.st_size, getattr(file_stat, "st_ino", 0))
 		except OSError:
 			self.file_stat = None
 		self.list = []
@@ -331,7 +331,7 @@ class vEditor(Screen, HelpableScreen):
 		if answer is True:
 			try:
 				file_stat = os.stat(self.file_name)
-				current_stat = (file_stat.st_mtime, file_stat.st_size)
+				current_stat = (getattr(file_stat, "st_mtime_ns", file_stat.st_mtime), getattr(file_stat, "st_ctime_ns", file_stat.st_ctime), file_stat.st_size, getattr(file_stat, "st_ino", 0))
 			except OSError as oe:
 				self.session.open(MessageBox, "%s: %s" % (self.file_name, oe.strerror), MessageBox.TYPE_ERROR)
 				return
