@@ -59,7 +59,7 @@ from Plugins.Extensions.FileCommander.FileTransfer import FileTransferJob, ALL_M
 
 # Addons
 from Plugins.Extensions.FileCommander.addons.key_actions import key_actions, stat_info
-from Plugins.Extensions.FileCommander.addons.type_utils import vEditor
+from Plugins.Extensions.FileCommander.addons.type_utils import vEditor, is_text_file
 
 # for locale (gettext)
 from . import _, ngettext
@@ -526,7 +526,7 @@ class FileCommanderScreen(Screen, HelpableScreen, key_actions):
 		longname = sourceDir + filename
 		try:
 			xfile = os.stat(longname)
-			if (xfile.st_size < 1000000):
+			if xfile.st_size < 1000000 and is_text_file(longname):
 				return longname
 		except:
 			pass
