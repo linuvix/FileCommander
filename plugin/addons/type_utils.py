@@ -83,6 +83,27 @@ class MoviePlayer(Movie_Audio_Player):
 # ### File viewer/line editor ###
 
 
+def is_text_file(filename):
+	"""Return False for obvious binary files and Python bytecode."""
+	if os.path.splitext(filename)[1].lower() == ".pyc":
+		return False
+	try:
+		with open(filename, "rb") as source:
+			data = source.read(8192)
+	except (IOError, OSError):
+		return False
+
+	if b"\\x00" in data:
+		return False
+
+	# Keep tabs and normal line endings; reject files dominated by control bytes.
+	control_count = sum(1 for value in bytearray(data)
+		if value < 32 and value not in (9, 10, 12, 13))
+	if control_count > max(1, len(data) // 100):
+		return False
+	return True
+
+
 class vEditor(Screen, HelpableScreen):
 
 	skin = """
@@ -109,6 +130,11 @@ class vEditor(Screen, HelpableScreen):
 		self.session = session
 		HelpableScreen.__init__(self)
 		self.file_name = file
+		try:
+			file_stat = os.stat(file)
+			self.file_stat = (file_stat.st_mtime, file_stat.st_size)
+		except OSError:
+			self.file_stat = None
 		self.list = []
 		self["filedata"] = MenuList(self.list)
 		self["actions"] = HelpableActionMap(self, ["WizardActions", "ColorActions", "InfobarChannelSelection", "InfobarMenuActions"], {
@@ -303,6 +329,15 @@ class vEditor(Screen, HelpableScreen):
 
 	def SaveFile(self, answer):
 		if answer is True:
+			try:
+				file_stat = os.stat(self.file_name)
+				current_stat = (file_stat.st_mtime, file_stat.st_size)
+			except OSError as oe:
+				self.session.open(MessageBox, "%s: %s" % (self.file_name, oe.strerror), MessageBox.TYPE_ERROR)
+				return
+			if self.file_stat is None or current_stat != self.file_stat:
+				self.session.open(MessageBox, _("The file has changed since it was opened. Changes were not saved."), MessageBox.TYPE_ERROR)
+				return
 			content = "".join(x.partition(": ")[2] for x in self.list)
 			try:
 				data = content.encode(self.encoding)
