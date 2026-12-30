@@ -93,7 +93,7 @@ def is_text_file(filename):
 	except (IOError, OSError):
 		return False
 
-	if b"\\x00" in data:
+	if b"\x00" in data:
 		return False
 
 	# Keep tabs and normal line endings; reject files dominated by control bytes.
